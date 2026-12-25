@@ -1,0 +1,23 @@
+{
+  "name": "live-collaborative-coding-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A real-time collaborative coding and technical interview platform.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node node_modules/concurrently/dist/bin/concurrently.js --names web,api,executor --prefix-colors blue,green,magenta \"node node_modules/vite/bin/vite.js --config apps/web/vite.config.js --host 127.0.0.1\" \"node apps/api/src/server.js\" \"node apps/execution-service/src/server.js\"",
+    "build": "node node_modules/vite/bin/vite.js --config apps/web/vite.config.js build",
+    "test": "node node_modules/jest/bin/jest.js --runInBand apps/api/src apps/execution-service/src",
+    "test:watch": "node node_modules/jest/bin/jest.js --watch apps/api/src apps/execution-service/src",
+    "seed:interviewer": "node apps/api/scripts/createInterviewer.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "jest": "^29.7.0",
+    "socket.io-client": "^4.8.1",
+    "supertest": "^7.1.1"
+  }
+}

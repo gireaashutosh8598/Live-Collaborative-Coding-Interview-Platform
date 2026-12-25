@@ -1,0 +1,52 @@
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongodb-data:/data/db
+
+  execution-service:
+    build:
+      context: ..
+      dockerfile: docker/execution-service.Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      EXECUTION_SERVICE_PORT: 4001
+      EXECUTION_SERVICE_TOKEN: local-compose-execution-token
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    expose:
+      - "4001"
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - execution-service
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      CLIENT_ORIGIN: http://localhost:5173
+      MONGODB_URI: mongodb://mongodb:27017/live_collaborative_coding
+      JWT_ACCESS_SECRET: replace-this-compose-secret
+      EXECUTION_SERVICE_URL: http://execution-service:4001
+      EXECUTION_SERVICE_TOKEN: local-compose-execution-token
+    ports:
+      - "3001:3001"
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  mongodb-data:
